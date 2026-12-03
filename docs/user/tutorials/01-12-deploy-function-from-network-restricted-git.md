@@ -1,9 +1,9 @@
 # Deploy a Function from a Network-Restricted Git Repository
 
+This tutorial shows how to use a GitHub Actions workflow to deploy a Kyma Function whenever you push changes to your repository. Instead of letting the cluster pull source code from Git, the workflow pushes the Function code directly to the cluster as an inline Function. The cluster doesn't need to reach the Git repository.
+
 > [!NOTE]
 > Use this approach when your Git repository is hosted on a server that is not reachable from the Kyma cluster network, for example, a GitHub Enterprise instance behind a corporate firewall. If your cluster can reach the repository, use [Git-sourced Functions](./01-11-create-git-function.md) instead.
-
-This tutorial shows how to use a GitHub Actions workflow to deploy a Kyma Function whenever you push changes to your repository. Instead of letting the cluster pull source code from Git, the workflow pushes the Function code directly to the cluster as an inline Function. The cluster does not need to reach the Git repository.
 
 ## Prerequisites
 
@@ -12,7 +12,7 @@ This tutorial shows how to use a GitHub Actions workflow to deploy a Kyma Functi
 - You have `kubectl` installed locally.
 - You have cluster admin access to create service accounts and roles.
 
-## How It Works
+## Context
 
 On every push to the configured branch, GitHub Actions:
 
@@ -65,7 +65,7 @@ kubectl config use-context $CURRENT_CONTEXT
 ```
 
 > [!WARNING]
-> The generated token may expire earlier than requested. Managed Kyma clusters cap the token lifetime (often 24 to 48 hours). If the workflow starts failing with authentication errors, the token has expired. Re-run Step 1 to generate a new one and update the GitHub Secret. Store the kubeconfig securely and rotate it regularly.
+> The generated token may expire earlier than requested. Managed Kyma clusters cap the token lifetime (often 24 to 48 hours). If the workflow starts failing with authentication errors, the token has expired. Rerun Step 1 to generate a new one and update the GitHub Secret. Store the kubeconfig securely and rotate it regularly.
 
 ### Step 2: Store the Kubeconfig as a GitHub Secret
 
@@ -111,7 +111,7 @@ jobs:
 > [!NOTE]
 > Replace `{YOUR_NAMESPACE}` and `my-function` with your actual namespace and Function name. Adjust `paths`, `branches`, `--source`, and `--dependencies` to match your repository structure. To use Python, replace `nodejs` with `python`. For a specific Node.js version, add `--version 22` or `--version 26`.
 
-### Step 4: Verify the Deployment
+## Result
 
 After pushing to the `main` branch, check that the Function reached the `RUNNING` state:
 
@@ -119,7 +119,7 @@ After pushing to the `main` branch, check that the Function reached the `RUNNING
 kubectl get functions my-function -n {YOUR_NAMESPACE}
 ```
 
-Expected output:
+The output looks as follows:
 
 ```text
 NAME          CONFIGURED   BUILT   RUNNING   RUNTIME    VERSION   AGE
@@ -128,6 +128,10 @@ my-function   True         True    True      nodejs24   1         60s
 
 ## Security Considerations
 
-- Use a **dedicated service account** with the minimum required permissions. Do not use a cluster admin kubeconfig.
-- **Rotate the token regularly.** The `kubectl create token` command accepts a `--duration` flag. Set a rotation schedule that matches your security policy.
+- Use a dedicated service account with the minimum required permissions. Do not use a cluster admin kubeconfig.
+- Rotate the token regularly. The `kubectl create token` command accepts a `--duration` flag. Set a rotation schedule that matches your security policy.
 - The kubeconfig grants write access to Functions in the namespace. Treat it as a sensitive credential.
+
+## Related Information
+
+- [Create a Git-sourced Function](./01-11-create-git-function.md)
