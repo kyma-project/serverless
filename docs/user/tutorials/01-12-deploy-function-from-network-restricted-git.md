@@ -16,17 +16,17 @@ This tutorial shows how to use a GitHub Actions workflow to deploy a Kyma Functi
 
 On every push to the configured branch, GitHub Actions:
 
-1. Checks out your repository code.
-2. Installs Kyma CLI using [`kyma-project/setup-kyma-cli`](https://github.com/kyma-project/setup-kyma-cli).
-3. Authenticates to the Kyma cluster using a kubeconfig stored as a GitHub Secret.
-4. Deploys the Function as an inline Function using `kyma function create nodejs`.
+- Checks out your repository code.
+- Installs Kyma CLI using [`kyma-project/setup-kyma-cli`](https://github.com/kyma-project/setup-kyma-cli).
+- Authenticates to the Kyma cluster using a kubeconfig stored as a GitHub Secret.
+- Deploys the Function as an inline Function using `kyma function create nodejs`.
 
 > [!NOTE]
 > The `kyma function` commands are Kyma CLI extensions served by the Serverless module installed on your cluster. The GitHub Actions runner must be able to reach the Kyma API server to discover and run these commands.
 
 ## Procedure
 
-### Step 1: Create a Service Account and Kubeconfig
+### Create a Service Account and kubeconfig
 
 Create a dedicated Kubernetes service account with the minimum permissions required to manage Functions in your namespace.
 
@@ -65,16 +65,16 @@ kubectl config use-context $CURRENT_CONTEXT
 ```
 
 > [!WARNING]
-> The generated token may expire earlier than requested. Managed Kyma clusters cap the token lifetime (often 24 to 48 hours). If the workflow starts failing with authentication errors, the token has expired. Rerun Step 1 to generate a new one and update the GitHub Secret. Store the kubeconfig securely and rotate it regularly.
+> The generated token may expire earlier than requested. Managed Kyma clusters cap the token lifetime (often 24 to 48 hours). If the workflow starts failing with authentication errors, the token has expired. Generate a new token, create a new kubeconfig, and update the GitHub Secret. Store the kubeconfig securely and rotate it regularly.
 
-### Step 2: Store the Kubeconfig as a GitHub Secret
+### Store the Kubeconfig as a GitHub Secret
 
 1. Open your GitHub repository and go to **Settings** > **Secrets and variables** > **Actions**.
 2. Select **New repository secret**.
 3. Set the name to `KYMA_KUBECONFIG` and paste the contents of `function-deployer-kubeconfig.yaml` as the value.
 4. Select **Add secret**.
 
-### Step 3: Add the GitHub Actions Workflow
+### Add the GitHub Actions Workflow
 
 Create the file `.github/workflows/deploy-function.yml` in your repository:
 
