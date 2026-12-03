@@ -93,13 +93,19 @@ You can create a Function either with kubectl or Kyma dashboard:
     - SSH key:
 
     1. Generate a new SSH key pair (private and public). Follow [this tutorial](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent) to learn how to do it. Alternatively, you can use the existing pair.
-    2. Install the generated private key in Kyma, as a Kubernetes Secret located in the same namespace as your Function.
+    2. Collect the trusted host keys for your Git server:
 
        ```bash
-       kubectl -n $NAMESPACE create secret generic git-creds-ssh --from-file=key={PATH_TO_THE_FILE_WITH_PRIVATE_KEY}
+       ssh-keyscan {GIT_SERVER_HOSTNAME} > known_hosts
        ```
 
-    3. Configure the public key in GitHub. Follow the steps described in [this tutorial](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account).
+    3. Install the generated private key and the trusted host keys in Kyma, as a Kubernetes Secret located in the same namespace as your Function.
+
+       ```bash
+       kubectl -n $NAMESPACE create secret generic git-creds-ssh --from-file=key={PATH_TO_THE_FILE_WITH_PRIVATE_KEY} --from-file=known_hosts=known_hosts
+       ```
+
+    4. Configure the public key in GitHub. Follow the steps described in [this tutorial](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account).
 
     > [!NOTE]
     > Read more about the [supported authentication methods](../technical-reference/07-40-git-source-type.md).
