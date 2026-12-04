@@ -45,8 +45,8 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.ref }}
           repository: ${{ github.event.pull_request.head.repo.full_name }}
-      - uses: kyma-project/manager-toolkit/.github/actions/setup-go@main
-      - uses: kyma-project/manager-toolkit/.github/actions/create-k3d-cluster@main
+      - uses: kyma-project/manager-toolkit/.github/actions/setup-go@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
+      - uses: kyma-project/manager-toolkit/.github/actions/create-k3d-cluster@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
       - name: deploy operator
         run: |
           kubectl apply -f tests/fixtures/deny-all-networkpolicy.yaml
@@ -71,8 +71,8 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.ref }}
           repository: ${{ github.event.pull_request.head.repo.full_name }}
-      - uses: kyma-project/manager-toolkit/.github/actions/setup-go@main
-      - uses: kyma-project/manager-toolkit/.github/actions/create-k3d-cluster@main
+      - uses: kyma-project/manager-toolkit/.github/actions/setup-go@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
+      - uses: kyma-project/manager-toolkit/.github/actions/create-k3d-cluster@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
       - name: run test
         run: |
           kubectl create namespace kyma-system || true
@@ -94,8 +94,8 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.ref }}
           repository: ${{ github.event.pull_request.head.repo.full_name }}
-      - uses: kyma-project/manager-toolkit/.github/actions/setup-go@main
-      - uses: kyma-project/manager-toolkit/.github/actions/create-k3d-cluster@main
+      - uses: kyma-project/manager-toolkit/.github/actions/setup-go@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
+      - uses: kyma-project/manager-toolkit/.github/actions/create-k3d-cluster@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
       - name: install serverless
         run: |
           kubectl apply -f tests/fixtures/deny-all-networkpolicy.yaml
@@ -123,8 +123,8 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.ref }}
           repository: ${{ github.event.pull_request.head.repo.full_name }}
-      - uses: kyma-project/manager-toolkit/.github/actions/setup-go@main
-      - uses: kyma-project/manager-toolkit/.github/actions/create-k3d-cluster@main
+      - uses: kyma-project/manager-toolkit/.github/actions/setup-go@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
+      - uses: kyma-project/manager-toolkit/.github/actions/create-k3d-cluster@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
         with:
           restricted-registry-sa: ${{ secrets.RESTRICTED_REPO_SA_BASE64 }}
       - name: run test
@@ -150,8 +150,8 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.ref }}
           repository: ${{ github.event.pull_request.head.repo.full_name }}
-      - uses: kyma-project/manager-toolkit/.github/actions/setup-go@main
-      - uses: kyma-project/manager-toolkit/.github/actions/create-k3d-cluster@main
+      - uses: kyma-project/manager-toolkit/.github/actions/setup-go@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
+      - uses: kyma-project/manager-toolkit/.github/actions/create-k3d-cluster@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
       - name: run tests
         run: |
           kubectl apply -f tests/fixtures/deny-all-networkpolicy.yaml
@@ -178,8 +178,8 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.ref }}
           repository: ${{ github.event.pull_request.head.repo.full_name }}
-      - uses: kyma-project/manager-toolkit/.github/actions/setup-go@main
-      - uses: kyma-project/manager-toolkit/.github/actions/create-k3d-cluster@main
+      - uses: kyma-project/manager-toolkit/.github/actions/setup-go@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
+      - uses: kyma-project/manager-toolkit/.github/actions/create-k3d-cluster@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
         with:
           restricted-registry-sa: ${{ secrets.RESTRICTED_REPO_SA_BASE64 }}
       - name: run tests
@@ -207,11 +207,11 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.ref }}
           repository: ${{ github.event.pull_request.head.repo.full_name }}
-      - uses: kyma-project/manager-toolkit/.github/actions/setup-go@main
+      - uses: kyma-project/manager-toolkit/.github/actions/setup-go@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
       - name: compute github commit sha
         id: vars
         run: echo "sha_short=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
-      - uses: kyma-project/terraform-module/.github/actions/create-sap-btp-kyma@1.0.0
+      - uses: kyma-project/terraform-module/.github/actions/create-sap-btp-kyma@8d899a8a267d005c7b9ee04d736456f9bf217f7f # 1.0.0
         id: create-btp-resources
         with:
           btp_subaccount_name: serverless-test-${{ steps.vars.outputs.sha_short }}-${{ github.run_attempt }}
@@ -244,7 +244,7 @@ jobs:
         if: ${{ always() }}
         run: make -C tests/serverless cluster-info
 
-      - uses: kyma-project/terraform-module/.github/actions/force-delete-sap-btp-subaccount@1.0.0
+      - uses: kyma-project/terraform-module/.github/actions/force-delete-sap-btp-subaccount@8d899a8a267d005c7b9ee04d736456f9bf217f7f # 1.0.0
         if: always()
         with:
           btp_subaccount_id: ${{ steps.create-btp-resources.outputs.subaccount_id }}
@@ -262,8 +262,8 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.ref }}
           repository: ${{ github.event.pull_request.head.repo.full_name }}
-      - uses: kyma-project/manager-toolkit/.github/actions/setup-go@main
-      - uses: kyma-project/manager-toolkit/.github/actions/create-k3d-cluster@main
+      - uses: kyma-project/manager-toolkit/.github/actions/setup-go@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
+      - uses: kyma-project/manager-toolkit/.github/actions/create-k3d-cluster@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
       - name: deploy operator
         run: |
          kubectl create namespace kyma-system || true
@@ -274,7 +274,7 @@ jobs:
           IMG_DIRECTORY: ${{ inputs.img_directory }}
           IMG_VERSION: ${{ inputs.img_version }}
       - name: run rbac tests
-        uses: kyma-project/manager-toolkit/.github/actions/test-rbac-propagation@main
+        uses: kyma-project/manager-toolkit/.github/actions/test-rbac-propagation@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
         with:
           config: ${{ github.workspace }}/tests/rbac/config.yaml
       - name: clean up
