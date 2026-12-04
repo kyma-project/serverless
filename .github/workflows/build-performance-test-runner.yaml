@@ -41,7 +41,7 @@ jobs:
     needs: compute-tags
     permissions:
       id-token: write # This is required for requesting the JWT token
-    uses: kyma-project/test-infra/.github/workflows/image-builder.yml@main # Usage: kyma-project/test-infra/.github/workflows/image-builder.yml@main
+    uses: kyma-project/test-infra/.github/workflows/image-builder.yml@94b1142003ce35e2cefc0ba4abaac6c1ded03f9b # main
     with:
       name: performance-test-runner
       dockerfile: Dockerfile
