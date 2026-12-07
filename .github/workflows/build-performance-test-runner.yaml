@@ -6,9 +6,12 @@ on:
       - main
     paths:
       - "tests/performance/**"
-  pull_request_target:
-    paths:
-      - "tests/performance/**"
+  # DISABLED: pull_request_target is disabled for the whole kyma-project org.
+  # The pull_request_target trigger is commented out until the organization
+  # re-enables it; the push trigger above keeps this workflow working on merge.
+  # pull_request_target:
+  #   paths:
+  #     - "tests/performance/**"
 
 jobs:
   select-environment:
