@@ -36,6 +36,9 @@ on:
         type: string
         default: ""
 
+permissions:
+  contents: read # minimal default; jobs that need more request it explicitly
+
 jobs:
   operator-integration-test:
     if: ${{ !startsWith(github.event_name, 'pull_request') || (github.event.pull_request.draft == false && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association)) }}
@@ -115,7 +118,7 @@ jobs:
         run: make -C tests/serverless cluster-info
   
   fips-mode-serverless-integration-test:
-    if: ${{ !startsWith(github.event_name, 'pull_request') }}
+    if: ${{ !startsWith(github.event_name, 'pull_request') || contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association) }}
     runs-on: ubuntu-latest
     environment: secrets
     steps:
@@ -142,7 +145,7 @@ jobs:
         run: make -C tests/serverless cluster-info
 
   git-auth-integration-test:
-    if: ${{ !startsWith(github.event_name, 'pull_request') }}
+    if: ${{ !startsWith(github.event_name, 'pull_request') || contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association) }}
     runs-on: ubuntu-latest
     environment: secrets
     steps:
@@ -170,7 +173,7 @@ jobs:
         run: make -C tests/serverless cluster-info
   
   fips-mode-git-auth-integration-test:
-    if: ${{ !startsWith(github.event_name, 'pull_request') }}
+    if: ${{ !startsWith(github.event_name, 'pull_request') || contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association) }}
     runs-on: ubuntu-latest
     environment: secrets
     steps:
@@ -199,7 +202,7 @@ jobs:
         run: make -C tests/serverless cluster-info
 
   btp-integration-test:
-    if: ${{ inputs.trigger_btp }}
+    if: ${{ inputs.trigger_btp && (!startsWith(github.event_name, 'pull_request') || contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association)) }}
     runs-on: ubuntu-latest
     environment: secrets
     steps:
