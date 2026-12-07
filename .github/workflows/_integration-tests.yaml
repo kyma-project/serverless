@@ -38,9 +38,8 @@ on:
 
 jobs:
   operator-integration-test:
-    if: ${{ !startsWith(github.event_name, 'pull_request') || github.event.pull_request.draft == false }}
+    if: ${{ !startsWith(github.event_name, 'pull_request') || (github.event.pull_request.draft == false && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association)) }}
     runs-on: ubuntu-latest
-    environment: restricted # gate fork-code checkout under pull_request_target
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -65,9 +64,8 @@ jobs:
         uses: ./.github/actions/collect-cluster-info
         
   fips-mode-operator-integration-test:
-    if: ${{ !startsWith(github.event_name, 'pull_request') || github.event.pull_request.draft == false }}
+    if: ${{ !startsWith(github.event_name, 'pull_request') || (github.event.pull_request.draft == false && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association)) }}
     runs-on: ubuntu-latest
-    environment: restricted # gate fork-code checkout under pull_request_target
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -89,9 +87,8 @@ jobs:
         uses: ./.github/actions/collect-cluster-info
 
   serverless-integration-test:
-    if: ${{ !startsWith(github.event_name, 'pull_request') || github.event.pull_request.draft == false }}
+    if: ${{ !startsWith(github.event_name, 'pull_request') || (github.event.pull_request.draft == false && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association)) }}
     runs-on: ubuntu-latest
-    environment: restricted # gate fork-code checkout under pull_request_target
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -258,9 +255,8 @@ jobs:
           btp_idp_tenant: ${{ vars.BTP_CUSTOM_IAS_TENANT }}
 
   rbac-integration-test:
-    if: ${{ !startsWith(github.event_name, 'pull_request') || github.event.pull_request.draft == false }}
+    if: ${{ !startsWith(github.event_name, 'pull_request') || (github.event.pull_request.draft == false && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association)) }}
     runs-on: ubuntu-latest
-    environment: restricted # gate fork-code checkout under pull_request_target
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
