@@ -3,15 +3,13 @@ package git
 import (
 	"context"
 	"fmt"
-	"os"
 
 	"github.com/go-git/go-git/v5/plumbing/transport"
 	"github.com/go-git/go-git/v5/plumbing/transport/http"
 	gogitssh "github.com/go-git/go-git/v5/plumbing/transport/ssh"
 	serverlessv1alpha2 "github.com/kyma-project/serverless/components/buildless-serverless/api/v1alpha2"
+	"github.com/kyma-project/serverless/components/common/gitauth"
 	"github.com/pkg/errors"
-	crypto_ssh "golang.org/x/crypto/ssh"
-	"golang.org/x/crypto/ssh/knownhosts"
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -227,32 +225,17 @@ func (a *GitAuth) sshAuth() (transport.AuthMethod, error) {
 		return nil, errors.Wrap(err, "unable to parse private key")
 	}
 
-	if a.knownHosts == nil {
-		return nil, errors.New("known_hosts not provided in secret")
+	knownHostsData := gitauth.BuiltinKnownHosts
+	if a.knownHosts != nil {
+		knownHostsData = string(a.knownHosts.value)
 	}
-	hostKeyCallback, err := writeKnownHostsAndBuildCallback(a.knownHosts.value)
+	hostKeyCallback, err := gitauth.WriteKnownHostsAndBuildCallback([]byte(knownHostsData))
 	if err != nil {
 		return nil, errors.Wrap(err, "unable to parse known_hosts")
 	}
 	auth.HostKeyCallback = hostKeyCallback
 
 	return auth, nil
-}
-
-func writeKnownHostsAndBuildCallback(data []byte) (crypto_ssh.HostKeyCallback, error) {
-	f, err := os.CreateTemp("", "known_hosts_*")
-	if err != nil {
-		return nil, err
-	}
-	defer os.Remove(f.Name())
-	if _, err := f.Write(data); err != nil {
-		f.Close()
-		return nil, err
-	}
-	if err := f.Close(); err != nil {
-		return nil, err
-	}
-	return knownhosts.New(f.Name())
 }
 
 func (a *GitAuth) basicAuth() (transport.AuthMethod, error) {

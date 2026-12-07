@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	serverlessv1alpha2 "github.com/kyma-project/serverless/components/buildless-serverless/api/v1alpha2"
+	"github.com/kyma-project/serverless/components/common/gitauth"
 	"github.com/stretchr/testify/require"
 )
 
@@ -19,9 +20,10 @@ hbD3JltzSMoL4853ZNZOAAAAEkk1NjcwODVAVDZWR1gzNzdNSgECAw==
 // testKnownHosts is a known_hosts entry matching testSSHPrivateKey's public key, for host "github.com".
 const testKnownHosts = "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHEecYjINoOUczQ8C0gCXfD7hbD3JltzSMoL4853ZNZO"
 
-func TestSshAuth_MissingKnownHosts_ReturnsError(t *testing.T) {
-	_, err := sshAuth([]byte(testSSHPrivateKey), "", "")
-	require.ErrorContains(t, err, "known_hosts not provided")
+func TestSshAuth_MissingKnownHosts_UsesBuiltin(t *testing.T) {
+	auth, err := sshAuth([]byte(testSSHPrivateKey), "", "")
+	require.NoError(t, err)
+	require.NotNil(t, auth)
 }
 
 func TestSshAuth_ValidKeyAndKnownHosts_ReturnsAuth(t *testing.T) {
@@ -48,14 +50,15 @@ func TestChooseAuth_NoAuthType_ReturnsNil(t *testing.T) {
 	require.Nil(t, auth)
 }
 
-func TestChooseAuth_SSHAuth_MissingKnownHosts_ReturnsError(t *testing.T) {
+func TestChooseAuth_SSHAuth_MissingKnownHosts_UsesBuiltin(t *testing.T) {
 	cfg := initConfig{
-		RepositoryAuthType: serverlessv1alpha2.RepositoryAuthSSHKey,
-		RepositoryKey:      testSSHPrivateKey,
+		RepositoryAuthType:   serverlessv1alpha2.RepositoryAuthSSHKey,
+		RepositoryKey:        testSSHPrivateKey,
 		RepositoryKnownHosts: "",
 	}
-	_, err := chooseAuth(cfg)
-	require.ErrorContains(t, err, "known_hosts not provided")
+	auth, err := chooseAuth(cfg)
+	require.NoError(t, err)
+	require.NotNil(t, auth)
 }
 
 func TestChooseAuth_SSHAuth_ValidKeyAndKnownHosts_ReturnsAuth(t *testing.T) {
@@ -67,4 +70,9 @@ func TestChooseAuth_SSHAuth_ValidKeyAndKnownHosts_ReturnsAuth(t *testing.T) {
 	auth, err := chooseAuth(cfg)
 	require.NoError(t, err)
 	require.NotNil(t, auth)
+}
+
+func TestBuiltinKnownHosts_IsValid(t *testing.T) {
+	_, err := gitauth.WriteKnownHostsAndBuildCallback([]byte(gitauth.BuiltinKnownHosts))
+	require.NoError(t, err)
 }
