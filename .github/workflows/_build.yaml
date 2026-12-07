@@ -44,7 +44,7 @@ jobs:
 
   build-operator:
     needs: compute-tags
-    uses: kyma-project/test-infra/.github/workflows/image-builder.yml@94b1142003ce35e2cefc0ba4abaac6c1ded03f9b # main
+    uses: kyma-project/test-infra/.github/workflows/image-builder.yml@main # must track main; image-builder requires @main and breaks (GCP OIDC/secret 403) when pinned to a SHA
     with:
       name: serverless-operator
       dockerfile: components/operator/Dockerfile
@@ -56,7 +56,7 @@ jobs:
 
   build-gitserver:
     needs: compute-tags
-    uses: kyma-project/test-infra/.github/workflows/image-builder.yml@94b1142003ce35e2cefc0ba4abaac6c1ded03f9b # main
+    uses: kyma-project/test-infra/.github/workflows/image-builder.yml@main # must track main; image-builder requires @main and breaks (GCP OIDC/secret 403) when pinned to a SHA
     with:
       name: gitserver
       dockerfile: Dockerfile
@@ -65,7 +65,7 @@ jobs:
 
   build-buildless-serverless-controller:
     needs: compute-tags
-    uses: kyma-project/test-infra/.github/workflows/image-builder.yml@94b1142003ce35e2cefc0ba4abaac6c1ded03f9b # main
+    uses: kyma-project/test-infra/.github/workflows/image-builder.yml@main # must track main; image-builder requires @main and breaks (GCP OIDC/secret 403) when pinned to a SHA
     with:
       name: function-buildless-controller
       dockerfile: components/buildless-serverless/Dockerfile
@@ -73,7 +73,7 @@ jobs:
 
   build-buildless-serverless-jobinit:
     needs: compute-tags
-    uses: kyma-project/test-infra/.github/workflows/image-builder.yml@94b1142003ce35e2cefc0ba4abaac6c1ded03f9b # main
+    uses: kyma-project/test-infra/.github/workflows/image-builder.yml@main # must track main; image-builder requires @main and breaks (GCP OIDC/secret 403) when pinned to a SHA
     with:
       name: function-buildless-init
       dockerfile: components/buildless-serverless/Dockerfile.jobinit
@@ -81,7 +81,7 @@ jobs:
 
   build-nodejs22:
     needs: compute-tags
-    uses: kyma-project/test-infra/.github/workflows/image-builder.yml@94b1142003ce35e2cefc0ba4abaac6c1ded03f9b # main
+    uses: kyma-project/test-infra/.github/workflows/image-builder.yml@main # must track main; image-builder requires @main and breaks (GCP OIDC/secret 403) when pinned to a SHA
     with:
       name: function-runtime-nodejs22
       dockerfile: Dockerfile
@@ -90,7 +90,7 @@ jobs:
 
   build-nodejs22-fips:
     needs: compute-tags
-    uses: kyma-project/test-infra/.github/workflows/image-builder.yml@94b1142003ce35e2cefc0ba4abaac6c1ded03f9b # main
+    uses: kyma-project/test-infra/.github/workflows/image-builder.yml@main # must track main; image-builder requires @main and breaks (GCP OIDC/secret 403) when pinned to a SHA
     with:
       name: function-runtime-nodejs22-fips
       dockerfile: Dockerfile
@@ -102,7 +102,7 @@ jobs:
 
   build-nodejs24:
     needs: compute-tags
-    uses: kyma-project/test-infra/.github/workflows/image-builder.yml@94b1142003ce35e2cefc0ba4abaac6c1ded03f9b # main
+    uses: kyma-project/test-infra/.github/workflows/image-builder.yml@main # must track main; image-builder requires @main and breaks (GCP OIDC/secret 403) when pinned to a SHA
     with:
       name: function-runtime-nodejs24
       dockerfile: Dockerfile
@@ -111,7 +111,7 @@ jobs:
 
   build-nodejs24-fips:
     needs: compute-tags
-    uses: kyma-project/test-infra/.github/workflows/image-builder.yml@94b1142003ce35e2cefc0ba4abaac6c1ded03f9b # main
+    uses: kyma-project/test-infra/.github/workflows/image-builder.yml@main # must track main; image-builder requires @main and breaks (GCP OIDC/secret 403) when pinned to a SHA
     with:
       name: function-runtime-nodejs24-fips
       dockerfile: Dockerfile
@@ -123,7 +123,7 @@ jobs:
 
   build-nodejs26:
     needs: compute-tags
-    uses: kyma-project/test-infra/.github/workflows/image-builder.yml@94b1142003ce35e2cefc0ba4abaac6c1ded03f9b # main
+    uses: kyma-project/test-infra/.github/workflows/image-builder.yml@main # must track main; image-builder requires @main and breaks (GCP OIDC/secret 403) when pinned to a SHA
     with:
       name: function-runtime-nodejs26
       dockerfile: Dockerfile
@@ -132,7 +132,7 @@ jobs:
 
   build-nodejs26-fips:
     needs: compute-tags
-    uses: kyma-project/test-infra/.github/workflows/image-builder.yml@94b1142003ce35e2cefc0ba4abaac6c1ded03f9b # main
+    uses: kyma-project/test-infra/.github/workflows/image-builder.yml@main # must track main; image-builder requires @main and breaks (GCP OIDC/secret 403) when pinned to a SHA
     with:
       name: function-runtime-nodejs26-fips
       dockerfile: Dockerfile
@@ -144,7 +144,7 @@ jobs:
 
   build-python312:
     needs: compute-tags
-    uses: kyma-project/test-infra/.github/workflows/image-builder.yml@94b1142003ce35e2cefc0ba4abaac6c1ded03f9b # main
+    uses: kyma-project/test-infra/.github/workflows/image-builder.yml@main # must track main; image-builder requires @main and breaks (GCP OIDC/secret 403) when pinned to a SHA
     with:
       name: function-runtime-python312
       dockerfile: Dockerfile
@@ -153,7 +153,7 @@ jobs:
 
   build-python314:
     needs: compute-tags
-    uses: kyma-project/test-infra/.github/workflows/image-builder.yml@94b1142003ce35e2cefc0ba4abaac6c1ded03f9b # main
+    uses: kyma-project/test-infra/.github/workflows/image-builder.yml@main # must track main; image-builder requires @main and breaks (GCP OIDC/secret 403) when pinned to a SHA
     with:
       name: function-runtime-python314
       dockerfile: Dockerfile
@@ -162,7 +162,7 @@ jobs:
 
   build-python314-fips:
     needs: compute-tags
-    uses: kyma-project/test-infra/.github/workflows/image-builder.yml@94b1142003ce35e2cefc0ba4abaac6c1ded03f9b # main
+    uses: kyma-project/test-infra/.github/workflows/image-builder.yml@main # must track main; image-builder requires @main and breaks (GCP OIDC/secret 403) when pinned to a SHA
     with:
       name: function-runtime-python314-fips
       dockerfile: Dockerfile
