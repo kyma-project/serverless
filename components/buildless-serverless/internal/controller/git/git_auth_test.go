@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	serverlessv1alpha2 "github.com/kyma-project/serverless/components/buildless-serverless/api/v1alpha2"
+	"github.com/kyma-project/serverless/components/common/gitauth"
 	"github.com/stretchr/testify/require"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -456,7 +457,7 @@ func TestGitAuth_GetAuthMethod(t *testing.T) {
 			},
 		},
 		{
-			name: "ssh auth - missing known_hosts",
+			name: "ssh auth - missing known_hosts uses builtin",
 			fields: fields{
 				authType: serverlessv1alpha2.RepositoryAuthSSHKey,
 				sshKey: &dataField[[]byte]{
@@ -464,8 +465,8 @@ func TestGitAuth_GetAuthMethod(t *testing.T) {
 				},
 			},
 			want: want{
-				isError:      true,
-				errorMessage: "known_hosts not provided in secret",
+				isError:          false,
+				authMethodString: "user: git, name: ssh-public-keys",
 			},
 		},
 		{
@@ -638,4 +639,9 @@ func TestGitAuth_GetAuthEnvs(t *testing.T) {
 			require.Equal(t, string(jsonWant), string(jsonR))
 		})
 	}
+}
+
+func TestBuiltinKnownHosts_IsValid(t *testing.T) {
+	_, err := gitauth.WriteKnownHostsAndBuildCallback([]byte(gitauth.BuiltinKnownHosts))
+	require.NoError(t, err)
 }

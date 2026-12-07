@@ -11,14 +11,13 @@ import (
 	"github.com/go-git/go-git/v5/plumbing/transport/http"
 	serverlessv1alpha2 "github.com/kyma-project/serverless/components/buildless-serverless/api/v1alpha2"
 	"github.com/kyma-project/serverless/components/common/fips"
+	"github.com/kyma-project/serverless/components/common/gitauth"
 	"github.com/vrischmann/envconfig"
 
 	"github.com/go-git/go-git/v5"
 	"github.com/go-git/go-git/v5/plumbing"
 	gogitssh "github.com/go-git/go-git/v5/plumbing/transport/ssh"
 	"github.com/pkg/errors"
-	crypto_ssh "golang.org/x/crypto/ssh"
-	"golang.org/x/crypto/ssh/knownhosts"
 )
 
 const envPrefix = "APP"
@@ -142,31 +141,15 @@ func sshAuth(sshPrivateKey []byte, sshPassword string, knownHostsData string) (t
 	}
 
 	if knownHostsData == "" {
-		return nil, errors.New("known_hosts not provided")
+		knownHostsData = gitauth.BuiltinKnownHosts
 	}
-	hostKeyCallback, err := writeKnownHostsAndBuildCallback([]byte(knownHostsData))
+	hostKeyCallback, err := gitauth.WriteKnownHostsAndBuildCallback([]byte(knownHostsData))
 	if err != nil {
 		return nil, errors.Wrap(err, "unable to parse known_hosts")
 	}
 	auth.HostKeyCallback = hostKeyCallback
 
 	return auth, nil
-}
-
-func writeKnownHostsAndBuildCallback(data []byte) (crypto_ssh.HostKeyCallback, error) {
-	f, err := os.CreateTemp("", "known_hosts_*")
-	if err != nil {
-		return nil, err
-	}
-	defer os.Remove(f.Name())
-	if _, err := f.Write(data); err != nil {
-		f.Close()
-		return nil, err
-	}
-	if err := f.Close(); err != nil {
-		return nil, err
-	}
-	return knownhosts.New(f.Name())
 }
 
 func basicAuth(username, password string) (transport.AuthMethod, error) {
