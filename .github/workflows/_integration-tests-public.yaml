@@ -1,0 +1,131 @@
+name: integration tests (public)
+
+# No-secret integration jobs. Safe to run on 'pull_request' (incl. forks):
+# they check out fork code in an UNPRIVILEGED context, use no secrets, and
+# pull the already-built dev image by tag. The secret-dependent integration
+# jobs stay in _integration-tests.yaml (pull_request_target / trusted authors).
+
+on:
+  workflow_dispatch:
+    inputs:
+      img_directory:
+        description: "Directory of the image (dev/prod)"
+        required: false
+        type: string
+        default: ""
+      img_version:
+        description: "Version of the image"
+        required: false
+        type: string
+        default: ""
+  workflow_call:
+    inputs:
+      img_directory:
+        required: false
+        type: string
+        default: ""
+      img_version:
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  operator-integration-test:
+    if: ${{ !startsWith(github.event_name, 'pull_request') || github.event.pull_request.draft == false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: kyma-project/manager-toolkit/.github/actions/setup-go@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
+      - uses: kyma-project/manager-toolkit/.github/actions/create-k3d-cluster@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
+      - name: deploy operator
+        run: |
+          kubectl apply -f tests/fixtures/deny-all-networkpolicy.yaml
+          make -C components/operator deploy
+        env:
+          IMG_DIRECTORY: ${{ inputs.img_directory }}
+          IMG_VERSION: ${{ inputs.img_version }}
+      - name: run operator tests
+        run: |
+          make -C tests/operator test
+        env:
+          IMG_DIRECTORY: ${{ inputs.img_directory }}
+          IMG_VERSION: ${{ inputs.img_version }}
+      - if: ${{ always() }}
+        uses: ./.github/actions/collect-cluster-info
+
+  fips-mode-operator-integration-test:
+    if: ${{ !startsWith(github.event_name, 'pull_request') || github.event.pull_request.draft == false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: kyma-project/manager-toolkit/.github/actions/setup-go@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
+      - uses: kyma-project/manager-toolkit/.github/actions/create-k3d-cluster@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
+      - name: run test
+        run: |
+          kubectl create namespace kyma-system || true
+          kubectl apply -f tests/fixtures/deny-all-networkpolicy.yaml
+          make -C components/operator deploy-fips-mode
+          make -C tests/operator test
+        env:
+          IMG_DIRECTORY: ${{ inputs.img_directory }}
+          IMG_VERSION: ${{ inputs.img_version }}
+          FIPS_MODE: "true"
+      - if: ${{ always() }}
+        uses: ./.github/actions/collect-cluster-info
+
+  serverless-integration-test:
+    if: ${{ !startsWith(github.event_name, 'pull_request') || github.event.pull_request.draft == false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: kyma-project/manager-toolkit/.github/actions/setup-go@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
+      - uses: kyma-project/manager-toolkit/.github/actions/create-k3d-cluster@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
+      - name: install serverless
+        run: |
+          kubectl apply -f tests/fixtures/deny-all-networkpolicy.yaml
+          make install-serverless-custom-operator
+        env:
+          IMG_DIRECTORY: ${{ inputs.img_directory }}
+          IMG_VERSION: ${{ inputs.img_version }}
+      - name: run test
+        run: make -C tests/serverless serverless-integration serverless-contract-tests
+        env:
+          IMG_DIRECTORY: ${{ inputs.img_directory }}
+          IMG_VERSION: ${{ inputs.img_version }}
+      - name: remove serverless
+        run: make remove-serverless
+      - name: collect cluster info
+        if: ${{ always() }}
+        run: make -C tests/serverless cluster-info
+
+  rbac-integration-test:
+    if: ${{ !startsWith(github.event_name, 'pull_request') || github.event.pull_request.draft == false }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: kyma-project/manager-toolkit/.github/actions/setup-go@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
+      - uses: kyma-project/manager-toolkit/.github/actions/create-k3d-cluster@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
+      - name: deploy operator
+        run: |
+         kubectl create namespace kyma-system || true
+         make -C components/operator deploy
+         make -C components/buildless-serverless deploy
+         kubectl apply -f config/samples/default-serverless-cr.yaml
+        env:
+          IMG_DIRECTORY: ${{ inputs.img_directory }}
+          IMG_VERSION: ${{ inputs.img_version }}
+      - name: run rbac tests
+        uses: kyma-project/manager-toolkit/.github/actions/test-rbac-propagation@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
+        with:
+          config: ${{ github.workspace }}/tests/rbac/config.yaml
+      - name: clean up
+        run: make remove-serverless
+      - if: ${{ always() }}
+        uses: ./.github/actions/collect-cluster-info

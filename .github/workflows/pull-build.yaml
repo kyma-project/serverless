@@ -28,6 +28,10 @@ jobs:
       img_directory: "dev"
       img_version: PR-${{ github.event.number }}
 
+  # Secret-dependent integration tests only (git-auth, fips-serverless, btp).
+  # They need repo secrets, so they stay under pull_request_target and run
+  # only for trusted authors. The no-secret integration jobs run instead via
+  # pull-integration.yaml on the fork-safe `pull_request` trigger.
   integrations:
     needs: builds
     uses: ./.github/workflows/_integration-tests.yaml

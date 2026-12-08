@@ -1,0 +1,57 @@
+name: pull-integration
+
+# Runs the no-secret integration tests on pull_request (fork-safe).
+# The image itself is built by pull-build.yaml under pull_request_target;
+# since GitHub `needs:` cannot span triggers, wait-for-image polls the
+# public dev registry for the PR-<n> tag before the tests run.
+
+on:
+  pull_request:
+    branches:
+      - main
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  wait-for-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Wait for the dev image built by pull-build
+        env:
+          # serverless-operator is the last/representative image; if it is
+          # present the build has published this PR's images.
+          REPO: kyma-project/dev/serverless-operator
+          TAG: PR-${{ github.event.number }}
+        run: |
+          set -euo pipefail
+          host="europe-docker.pkg.dev"
+          deadline=$(( SECONDS + 1800 )) # 30 min
+          echo "Waiting for ${host}/${REPO}:${TAG} ..."
+          while :; do
+            token=$(curl -sS "https://${host}/v2/token?scope=repository:${REPO}:pull&service=${host}" | jq -r '.token // empty')
+            code=$(curl -sS -o /dev/null -w '%{http_code}' \
+              -H "Authorization: Bearer ${token}" \
+              -H "Accept: application/vnd.oci.image.index.v1+json" \
+              -H "Accept: application/vnd.docker.distribution.manifest.v2+json" \
+              "https://${host}/v2/${REPO}/manifests/${TAG}" || true)
+            if [ "${code}" = "200" ]; then
+              echo "Image ${TAG} is available."
+              break
+            fi
+            if [ "${SECONDS}" -ge "${deadline}" ]; then
+              echo "::error::Timed out waiting for ${host}/${REPO}:${TAG} (last HTTP ${code}). The pull-build (pull_request_target) job may not have finished or published the image."
+              exit 1
+            fi
+            echo "  not ready (HTTP ${code}); retrying in 30s"
+            sleep 30
+          done
+
+  integrations:
+    needs: wait-for-image
+    uses: ./.github/workflows/_integration-tests-public.yaml
+    with:
+      img_directory: "dev"
+      img_version: PR-${{ github.event.number }}
