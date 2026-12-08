@@ -34,3 +34,4 @@ jobs:
     with:
       img_directory: "dev"
       img_version: PR-${{ github.event.number }}
+      author_association: ${{ github.event.pull_request.author_association }}

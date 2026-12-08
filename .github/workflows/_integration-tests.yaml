@@ -35,13 +35,18 @@ on:
         required: false
         type: string
         default: ""
+      author_association:
+        description: "PR author association, forwarded by the caller (github.event.pull_request.author_association is not available inside a reusable workflow)"
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read # minimal default; jobs that need more request it explicitly
 
 jobs:
   operator-integration-test:
-    if: ${{ !startsWith(github.event_name, 'pull_request') || (github.event.pull_request.draft == false && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association)) }}
+    if: ${{ !startsWith(github.event_name, 'pull_request') || (github.event.pull_request.draft == false && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), inputs.author_association)) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -69,7 +74,7 @@ jobs:
         uses: ./.github/actions/collect-cluster-info
         
   fips-mode-operator-integration-test:
-    if: ${{ !startsWith(github.event_name, 'pull_request') || (github.event.pull_request.draft == false && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association)) }}
+    if: ${{ !startsWith(github.event_name, 'pull_request') || (github.event.pull_request.draft == false && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), inputs.author_association)) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -94,7 +99,7 @@ jobs:
         uses: ./.github/actions/collect-cluster-info
 
   serverless-integration-test:
-    if: ${{ !startsWith(github.event_name, 'pull_request') || (github.event.pull_request.draft == false && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association)) }}
+    if: ${{ !startsWith(github.event_name, 'pull_request') || (github.event.pull_request.draft == false && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), inputs.author_association)) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -124,7 +129,7 @@ jobs:
         run: make -C tests/serverless cluster-info
   
   fips-mode-serverless-integration-test:
-    if: ${{ !startsWith(github.event_name, 'pull_request') || contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association) }}
+    if: ${{ !startsWith(github.event_name, 'pull_request') || contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), inputs.author_association) }}
     runs-on: ubuntu-latest
     environment: secrets
     steps:
@@ -153,7 +158,7 @@ jobs:
         run: make -C tests/serverless cluster-info
 
   git-auth-integration-test:
-    if: ${{ !startsWith(github.event_name, 'pull_request') || contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association) }}
+    if: ${{ !startsWith(github.event_name, 'pull_request') || contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), inputs.author_association) }}
     runs-on: ubuntu-latest
     environment: secrets
     steps:
@@ -183,7 +188,7 @@ jobs:
         run: make -C tests/serverless cluster-info
   
   fips-mode-git-auth-integration-test:
-    if: ${{ !startsWith(github.event_name, 'pull_request') || contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association) }}
+    if: ${{ !startsWith(github.event_name, 'pull_request') || contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), inputs.author_association) }}
     runs-on: ubuntu-latest
     environment: secrets
     steps:
@@ -214,7 +219,7 @@ jobs:
         run: make -C tests/serverless cluster-info
 
   btp-integration-test:
-    if: ${{ inputs.trigger_btp && (!startsWith(github.event_name, 'pull_request') || contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association)) }}
+    if: ${{ inputs.trigger_btp && (!startsWith(github.event_name, 'pull_request') || contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), inputs.author_association)) }}
     runs-on: ubuntu-latest
     environment: secrets
     steps:
@@ -272,7 +277,7 @@ jobs:
           btp_idp_tenant: ${{ vars.BTP_CUSTOM_IAS_TENANT }}
 
   rbac-integration-test:
-    if: ${{ !startsWith(github.event_name, 'pull_request') || (github.event.pull_request.draft == false && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association)) }}
+    if: ${{ !startsWith(github.event_name, 'pull_request') || (github.event.pull_request.draft == false && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), inputs.author_association)) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
