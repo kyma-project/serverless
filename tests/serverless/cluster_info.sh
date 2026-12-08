@@ -33,5 +33,18 @@ for NAMESPACE in "${ALL[@]}"
 do
   kubectl logs --namespace "${NAMESPACE}" --all-containers  --selector serverless.kyma-project.io/function-name --ignore-errors --prefix=true --tail=-1
 done
+
+echo "########################################################"
+echo "Describe all function pods (captures image-pull errors, e.g. ImagePullBackOff)"
+echo "########################################################"
+for NAMESPACE in "${ALL[@]}"
+do
+  kubectl describe pods --namespace "${NAMESPACE}" --selector serverless.kyma-project.io/function-name
+done
+
+echo "########################################################"
+echo "Recent warning events (image pull, scheduling, etc.)"
+echo "########################################################"
+kubectl get events -A --field-selector type=Warning --sort-by=.lastTimestamp
 echo ""
 set -o errexit
