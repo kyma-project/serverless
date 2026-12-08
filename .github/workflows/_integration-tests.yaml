@@ -48,6 +48,8 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.ref }}
           repository: ${{ github.event.pull_request.head.repo.full_name }}
+          # Fork code runs here only for trusted authors (see the job's author-association `if:` guard).
+          allow-unsafe-pr-checkout: true
       - uses: kyma-project/manager-toolkit/.github/actions/setup-go@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
       - uses: kyma-project/manager-toolkit/.github/actions/create-k3d-cluster@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
       - name: deploy operator
@@ -74,6 +76,8 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.ref }}
           repository: ${{ github.event.pull_request.head.repo.full_name }}
+          # Fork code runs here only for trusted authors (see the job's author-association `if:` guard).
+          allow-unsafe-pr-checkout: true
       - uses: kyma-project/manager-toolkit/.github/actions/setup-go@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
       - uses: kyma-project/manager-toolkit/.github/actions/create-k3d-cluster@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
       - name: run test
@@ -97,6 +101,8 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.ref }}
           repository: ${{ github.event.pull_request.head.repo.full_name }}
+          # Fork code runs here only for trusted authors (see the job's author-association `if:` guard).
+          allow-unsafe-pr-checkout: true
       - uses: kyma-project/manager-toolkit/.github/actions/setup-go@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
       - uses: kyma-project/manager-toolkit/.github/actions/create-k3d-cluster@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
       - name: install serverless
@@ -126,6 +132,8 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.ref }}
           repository: ${{ github.event.pull_request.head.repo.full_name }}
+          # Fork code runs here only for trusted authors (see the job's author-association `if:` guard).
+          allow-unsafe-pr-checkout: true
       - uses: kyma-project/manager-toolkit/.github/actions/setup-go@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
       - uses: kyma-project/manager-toolkit/.github/actions/create-k3d-cluster@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
         with:
@@ -153,6 +161,8 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.ref }}
           repository: ${{ github.event.pull_request.head.repo.full_name }}
+          # Fork code runs here only for trusted authors (see the job's author-association `if:` guard).
+          allow-unsafe-pr-checkout: true
       - uses: kyma-project/manager-toolkit/.github/actions/setup-go@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
       - uses: kyma-project/manager-toolkit/.github/actions/create-k3d-cluster@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
       - name: run tests
@@ -181,6 +191,8 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.ref }}
           repository: ${{ github.event.pull_request.head.repo.full_name }}
+          # Fork code runs here only for trusted authors (see the job's author-association `if:` guard).
+          allow-unsafe-pr-checkout: true
       - uses: kyma-project/manager-toolkit/.github/actions/setup-go@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
       - uses: kyma-project/manager-toolkit/.github/actions/create-k3d-cluster@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
         with:
@@ -210,6 +222,8 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.ref }}
           repository: ${{ github.event.pull_request.head.repo.full_name }}
+          # Fork code runs here only for trusted authors (see the job's author-association `if:` guard).
+          allow-unsafe-pr-checkout: true
       - uses: kyma-project/manager-toolkit/.github/actions/setup-go@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
       - name: compute github commit sha
         id: vars
@@ -265,6 +279,8 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.ref }}
           repository: ${{ github.event.pull_request.head.repo.full_name }}
+          # Fork code runs here only for trusted authors (see the job's author-association `if:` guard).
+          allow-unsafe-pr-checkout: true
       - uses: kyma-project/manager-toolkit/.github/actions/setup-go@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
       - uses: kyma-project/manager-toolkit/.github/actions/create-k3d-cluster@1c69347b5f79a2118aadb08b296c4b3c99b5a700 # main
       - name: deploy operator
