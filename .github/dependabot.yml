@@ -15,6 +15,10 @@ updates:
     commit-message:
       prefix: "gha"
       include: "scope"
+    groups:
+      codeql:
+        patterns:
+          - "github/codeql-action/*"
   - package-ecosystem: "gomod"
     directory: "/"
     labels:
