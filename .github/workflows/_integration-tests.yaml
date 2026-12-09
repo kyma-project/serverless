@@ -129,7 +129,8 @@ jobs:
         run: make -C tests/serverless cluster-info
   
   fips-mode-serverless-integration-test:
-    if: ${{ !startsWith(github.event_name, 'pull_request') || contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), inputs.author_association) }}
+    # Push-only: git-auth / fips secret-backed tests do not run on pull requests (secrets are not exposed to fork PRs).
+    if: ${{ !startsWith(github.event_name, 'pull_request') }}
     runs-on: ubuntu-latest
     environment: secrets
     steps:
@@ -158,7 +159,8 @@ jobs:
         run: make -C tests/serverless cluster-info
 
   git-auth-integration-test:
-    if: ${{ !startsWith(github.event_name, 'pull_request') || contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), inputs.author_association) }}
+    # Push-only: git-auth / fips secret-backed tests do not run on pull requests (secrets are not exposed to fork PRs).
+    if: ${{ !startsWith(github.event_name, 'pull_request') }}
     runs-on: ubuntu-latest
     environment: secrets
     steps:
@@ -188,7 +190,8 @@ jobs:
         run: make -C tests/serverless cluster-info
   
   fips-mode-git-auth-integration-test:
-    if: ${{ !startsWith(github.event_name, 'pull_request') || contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), inputs.author_association) }}
+    # Push-only: git-auth / fips secret-backed tests do not run on pull requests (secrets are not exposed to fork PRs).
+    if: ${{ !startsWith(github.event_name, 'pull_request') }}
     runs-on: ubuntu-latest
     environment: secrets
     steps:
