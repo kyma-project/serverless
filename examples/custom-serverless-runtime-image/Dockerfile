@@ -1,4 +1,4 @@
-FROM python:3.12.3-slim-bookworm
+FROM python:3.12.16-slim-bookworm
 
 # Serverless
 LABEL source = git@github.com:kyma-project/serverless.git
