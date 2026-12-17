@@ -4,8 +4,8 @@ images:
     tag: "3.25.0"
   - source: "golang@sha256:373193bcdbf03ded14f4fce730caddd5fd877bebf719d7829c50a75589e45c8d"
     tag: "1.27.5-alpine3.25"
-  - source: "ghcr.io/nginx/alpine-fips@sha256:2122f993efed0ba145bfc118699f042a7c7dce82274d01e7f72ed3884cdfed4b"
-    tag: "0.6.0-alpine3.24"
+  - source: "ghcr.io/nginx/alpine-fips@sha256:9762388d6a063dc84ed0e0e68f1b4a68ab9a7c9854d603592b7cf86a509999c5"
+    tag: "0.7.0-alpine3.24"
   # https://hub.docker.com/layers/library/node/26-alpine
   - source: "node@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb"
     tag: "26.14.0-alpine3.25"
