@@ -11,13 +11,13 @@ import (
 	"github.com/go-git/go-git/v5/plumbing/transport/http"
 	serverlessv1alpha2 "github.com/kyma-project/serverless/components/buildless-serverless/api/v1alpha2"
 	"github.com/kyma-project/serverless/components/common/fips"
+	"github.com/kyma-project/serverless/components/common/gitauth"
 	"github.com/vrischmann/envconfig"
 
 	"github.com/go-git/go-git/v5"
 	"github.com/go-git/go-git/v5/plumbing"
-	"github.com/go-git/go-git/v5/plumbing/transport/ssh"
+	gogitssh "github.com/go-git/go-git/v5/plumbing/transport/ssh"
 	"github.com/pkg/errors"
-	crypto_ssh "golang.org/x/crypto/ssh"
 )
 
 const envPrefix = "APP"
@@ -33,6 +33,7 @@ type initConfig struct {
 	RepositoryUsername    string                                `envconfig:"optional"`
 	RepositoryPassword    string                                `envconfig:"optional"`
 	RepositoryKey         string                                `envconfig:"optional"`
+	RepositoryKnownHosts  string                                `envconfig:"optional"`
 	IsKymaFipsModeEnabled bool                                  `envconfig:"default=false"`
 }
 
@@ -125,7 +126,7 @@ func chooseAuth(cfg initConfig) (transport.AuthMethod, error) {
 	}
 	switch cfg.RepositoryAuthType {
 	case serverlessv1alpha2.RepositoryAuthSSHKey:
-		return sshAuth([]byte(cfg.RepositoryKey), cfg.RepositoryPassword)
+		return sshAuth([]byte(cfg.RepositoryKey), cfg.RepositoryPassword, cfg.RepositoryKnownHosts)
 	case serverlessv1alpha2.RepositoryAuthBasic:
 		return basicAuth(cfg.RepositoryUsername, cfg.RepositoryPassword)
 	default:
@@ -133,13 +134,20 @@ func chooseAuth(cfg initConfig) (transport.AuthMethod, error) {
 	}
 }
 
-func sshAuth(sshPrivateKey []byte, sshPassword string) (transport.AuthMethod, error) {
-	auth, err := ssh.NewPublicKeys("git", sshPrivateKey, sshPassword)
-	failOnErr(err, "unable to parse private key")
+func sshAuth(sshPrivateKey []byte, sshPassword string, knownHostsData string) (transport.AuthMethod, error) {
+	auth, err := gogitssh.NewPublicKeys("git", sshPrivateKey, sshPassword)
+	if err != nil {
+		return nil, errors.Wrap(err, "unable to parse private key")
+	}
 
-	// set callback to func that always returns nil while checking known hosts
-	// this disables known hosts validation
-	auth.HostKeyCallback = crypto_ssh.InsecureIgnoreHostKey()
+	if knownHostsData == "" {
+		knownHostsData = gitauth.BuiltinKnownHosts
+	}
+	hostKeyCallback, err := gitauth.WriteKnownHostsAndBuildCallback([]byte(knownHostsData))
+	if err != nil {
+		return nil, errors.Wrap(err, "unable to parse known_hosts")
+	}
+	auth.HostKeyCallback = hostKeyCallback
 
 	return auth, nil
 }

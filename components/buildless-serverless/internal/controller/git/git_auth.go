@@ -6,10 +6,10 @@ import (
 
 	"github.com/go-git/go-git/v5/plumbing/transport"
 	"github.com/go-git/go-git/v5/plumbing/transport/http"
-	"github.com/go-git/go-git/v5/plumbing/transport/ssh"
+	gogitssh "github.com/go-git/go-git/v5/plumbing/transport/ssh"
 	serverlessv1alpha2 "github.com/kyma-project/serverless/components/buildless-serverless/api/v1alpha2"
+	"github.com/kyma-project/serverless/components/common/gitauth"
 	"github.com/pkg/errors"
-	crypto_ssh "golang.org/x/crypto/ssh"
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -30,6 +30,7 @@ type GitAuth struct {
 	username        *dataField[string]
 	password        *dataField[string]
 	sshKey          *dataField[[]byte]
+	knownHosts      *dataField[[]byte]
 }
 
 func NewGitAuth(ctx context.Context, client client.Client, f *serverlessv1alpha2.Function) (*GitAuth, error) {
@@ -102,6 +103,7 @@ func (a *GitAuth) GetAuthEnvs() []corev1.EnvVar {
 		Value: string(a.authType),
 	})
 	envs = addEnvVar(envs, a.sshKey, s)
+	envs = addEnvVar(envs, a.knownHosts, s)
 	envs = addEnvVar(envs, a.username, s)
 	envs = addEnvVar(envs, a.password, s)
 	return envs
@@ -111,6 +113,7 @@ const (
 	kubernetesKeyFieldName         = "ssh-privatekey"
 	kubernetesUsernameFieldName    = "username"
 	kubernetesPasswordFieldName    = "password"
+	kubernetesKnownHostsFieldName  = "known_hosts"
 	oldServerlessKeyFieldName      = "key"
 	oldServerlessUsernameFieldName = "username"
 	oldServerlessPasswordFieldName = "password"
@@ -118,6 +121,7 @@ const (
 	usernameEnvVarName             = "APP_REPOSITORY_USERNAME"
 	passwordEnvVarName             = "APP_REPOSITORY_PASSWORD"
 	sshKeyEnvVarName               = "APP_REPOSITORY_KEY"
+	knownHostsEnvVarName           = "APP_REPOSITORY_KNOWN_HOSTS"
 )
 
 func (a *GitAuth) parseSSHAuthKubernetesSecret() error {
@@ -132,6 +136,13 @@ func (a *GitAuth) parseSSHAuthKubernetesSecret() error {
 		value:     privateKey,
 		fieldName: kubernetesKeyFieldName,
 		envName:   sshKeyEnvVarName,
+	}
+	if knownHostsData, ok := a.secret.Data[kubernetesKnownHostsFieldName]; ok {
+		a.knownHosts = &dataField[[]byte]{
+			value:     knownHostsData,
+			fieldName: kubernetesKnownHostsFieldName,
+			envName:   knownHostsEnvVarName,
+		}
 	}
 	return nil
 }
@@ -168,12 +179,18 @@ func (a *GitAuth) parseSSHAuthOldServerlessSecret() error {
 		fieldName: oldServerlessKeyFieldName,
 		envName:   sshKeyEnvVarName,
 	}
-	password, passwordFound := a.secret.Data[oldServerlessPasswordFieldName]
-	if passwordFound {
+	if password, ok := a.secret.Data[oldServerlessPasswordFieldName]; ok {
 		a.password = &dataField[string]{
 			value:     string(password),
 			fieldName: oldServerlessPasswordFieldName,
 			envName:   passwordEnvVarName,
+		}
+	}
+	if knownHostsData, ok := a.secret.Data[kubernetesKnownHostsFieldName]; ok {
+		a.knownHosts = &dataField[[]byte]{
+			value:     knownHostsData,
+			fieldName: kubernetesKnownHostsFieldName,
+			envName:   knownHostsEnvVarName,
 		}
 	}
 	return nil
@@ -203,14 +220,20 @@ func (a *GitAuth) sshAuth() (transport.AuthMethod, error) {
 	if a.password != nil {
 		password = a.password.value
 	}
-	auth, err := ssh.NewPublicKeys("git", a.sshKey.value, password)
+	auth, err := gogitssh.NewPublicKeys("git", a.sshKey.value, password)
 	if err != nil {
 		return nil, errors.Wrap(err, "unable to parse private key")
 	}
 
-	// set callback to func that always returns nil while checking known hosts
-	// this disables known hosts validation
-	auth.HostKeyCallback = crypto_ssh.InsecureIgnoreHostKey()
+	knownHostsData := gitauth.BuiltinKnownHosts
+	if a.knownHosts != nil {
+		knownHostsData = string(a.knownHosts.value)
+	}
+	hostKeyCallback, err := gitauth.WriteKnownHostsAndBuildCallback([]byte(knownHostsData))
+	if err != nil {
+		return nil, errors.Wrap(err, "unable to parse known_hosts")
+	}
+	auth.HostKeyCallback = hostKeyCallback
 
 	return auth, nil
 }

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	serverlessv1alpha2 "github.com/kyma-project/serverless/components/buildless-serverless/api/v1alpha2"
+	"github.com/kyma-project/serverless/components/common/gitauth"
 	"github.com/stretchr/testify/require"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -77,6 +78,7 @@ func TestGitAuth_ParseSecret(t *testing.T) {
 		username     *dataField[string]
 		password     *dataField[string]
 		sshKey       *dataField[[]byte]
+		knownHosts   *dataField[[]byte]
 	}
 	tests := []struct {
 		name   string
@@ -126,6 +128,32 @@ func TestGitAuth_ParseSecret(t *testing.T) {
 					value:     []byte("vigilant-buck"),
 					fieldName: "ssh-privatekey",
 					envName:   sshKeyEnvVarName,
+				},
+			},
+		},
+		{
+			name: "proper kubernetes secret with SSH key and known_hosts",
+			fields: fields{
+				secret: &corev1.Secret{
+					Type: corev1.SecretTypeSSHAuth,
+					Data: map[string][]byte{
+						"ssh-privatekey": []byte("vigilant-buck"),
+						"known_hosts":    []byte(testKnownHosts),
+					},
+				},
+				authType: serverlessv1alpha2.RepositoryAuthSSHKey,
+			},
+			want: want{
+				isError: false,
+				sshKey: &dataField[[]byte]{
+					value:     []byte("vigilant-buck"),
+					fieldName: "ssh-privatekey",
+					envName:   sshKeyEnvVarName,
+				},
+				knownHosts: &dataField[[]byte]{
+					value:     []byte(testKnownHosts),
+					fieldName: kubernetesKnownHostsFieldName,
+					envName:   knownHostsEnvVarName,
 				},
 			},
 		},
@@ -234,6 +262,32 @@ func TestGitAuth_ParseSecret(t *testing.T) {
 			},
 		},
 		{
+			name: "proper old serverless secret with SSH key and known_hosts",
+			fields: fields{
+				secret: &corev1.Secret{
+					Type: corev1.SecretTypeOpaque,
+					Data: map[string][]byte{
+						"key":         []byte("youthful-wescoff"),
+						"known_hosts": []byte(testKnownHosts),
+					},
+				},
+				authType: serverlessv1alpha2.RepositoryAuthSSHKey,
+			},
+			want: want{
+				isError: false,
+				sshKey: &dataField[[]byte]{
+					value:     []byte("youthful-wescoff"),
+					fieldName: "key",
+					envName:   sshKeyEnvVarName,
+				},
+				knownHosts: &dataField[[]byte]{
+					value:     []byte(testKnownHosts),
+					fieldName: kubernetesKnownHostsFieldName,
+					envName:   knownHostsEnvVarName,
+				},
+			},
+		},
+		{
 			name: "proper old serverless secret with SSH key and password",
 			fields: fields{
 				secret: &corev1.Secret{
@@ -337,17 +391,31 @@ func TestGitAuth_ParseSecret(t *testing.T) {
 				require.Equal(t, tt.want.username, a.username)
 				require.Equal(t, tt.want.password, a.password)
 				require.Equal(t, tt.want.sshKey, a.sshKey)
+				require.Equal(t, tt.want.knownHosts, a.knownHosts)
 			}
 		})
 	}
 }
 
+// testSSHPrivateKey is a test-only ed25519 private key (never used in production).
+const testSSHPrivateKey = `-----BEGIN OPENSSH PRIVATE KEY-----
+b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+QyNTUxOQAAACBxHnGIyDaDlHM0PAtIAl3w+4Ww9yZbc0jKC+POd2TWTgAAAJjrWqly61qp
+cgAAAAtzc2gtZWQyNTUxOQAAACBxHnGIyDaDlHM0PAtIAl3w+4Ww9yZbc0jKC+POd2TWTg
+AAAEA0l/cWFLwTLu+xM9QkFtEvZxnd5bIKDBvr4JqXl6oG0HEecYjINoOUczQ8C0gCXfD7
+hbD3JltzSMoL4853ZNZOAAAAEkk1NjcwODVAVDZWR1gzNzdNSgECAw==
+-----END OPENSSH PRIVATE KEY-----`
+
+// testKnownHosts is a known_hosts entry matching testSSHPrivateKey's public key, for host "github.com".
+const testKnownHosts = "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHEecYjINoOUczQ8C0gCXfD7hbD3JltzSMoL4853ZNZO"
+
 func TestGitAuth_GetAuthMethod(t *testing.T) {
 	type fields struct {
-		authType serverlessv1alpha2.RepositoryAuthType
-		username *dataField[string]
-		password *dataField[string]
-		sshKey   *dataField[[]byte]
+		authType   serverlessv1alpha2.RepositoryAuthType
+		username   *dataField[string]
+		password   *dataField[string]
+		sshKey     *dataField[[]byte]
+		knownHosts *dataField[[]byte]
 	}
 	type want struct {
 		isError          bool
@@ -388,20 +456,65 @@ func TestGitAuth_GetAuthMethod(t *testing.T) {
 				errorMessage: "unable to parse private key: ssh: no key found",
 			},
 		},
-		// TODO: add tests for proper ssh key (and password)
+		{
+			name: "ssh auth - missing known_hosts uses builtin",
+			fields: fields{
+				authType: serverlessv1alpha2.RepositoryAuthSSHKey,
+				sshKey: &dataField[[]byte]{
+					value: []byte(testSSHPrivateKey),
+				},
+			},
+			want: want{
+				isError:          false,
+				authMethodString: "user: git, name: ssh-public-keys",
+			},
+		},
+		{
+			name: "ssh auth - valid key and known_hosts",
+			fields: fields{
+				authType: serverlessv1alpha2.RepositoryAuthSSHKey,
+				sshKey: &dataField[[]byte]{
+					value: []byte(testSSHPrivateKey),
+				},
+				knownHosts: &dataField[[]byte]{
+					value: []byte(testKnownHosts),
+				},
+			},
+			want: want{
+				isError:          false,
+				authMethodString: "user: git, name: ssh-public-keys",
+			},
+		},
+		{
+			name: "ssh auth - invalid known_hosts format",
+			fields: fields{
+				authType: serverlessv1alpha2.RepositoryAuthSSHKey,
+				sshKey: &dataField[[]byte]{
+					value: []byte(testSSHPrivateKey),
+				},
+				knownHosts: &dataField[[]byte]{
+					value: []byte("not a valid known_hosts entry!!!"),
+				},
+			},
+			want: want{
+				isError:      true,
+				errorMessage: "unable to parse known_hosts",
+			},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			a := &GitAuth{
-				authType: tt.fields.authType,
-				username: tt.fields.username,
-				password: tt.fields.password,
-				sshKey:   tt.fields.sshKey,
+				authType:   tt.fields.authType,
+				username:   tt.fields.username,
+				password:   tt.fields.password,
+				sshKey:     tt.fields.sshKey,
+				knownHosts: tt.fields.knownHosts,
 			}
 			r, err := a.GetAuthMethod()
 			if tt.want.isError {
 				require.Error(t, err)
-				require.EqualError(t, err, tt.want.errorMessage)
+				require.ErrorContains(t, err, tt.want.errorMessage)
 				require.Nil(t, r)
 			} else {
 				require.NoError(t, err)
@@ -419,6 +532,7 @@ func TestGitAuth_GetAuthEnvs(t *testing.T) {
 		username   *dataField[string]
 		password   *dataField[string]
 		sshKey     *dataField[[]byte]
+		knownHosts *dataField[[]byte]
 	}
 	tests := []struct {
 		name   string
@@ -443,6 +557,35 @@ func TestGitAuth_GetAuthEnvs(t *testing.T) {
 				{
 					Name:      "clever-meninsky",
 					ValueFrom: &corev1.EnvVarSource{SecretKeyRef: &corev1.SecretKeySelector{LocalObjectReference: corev1.LocalObjectReference{Name: "quizzical-goodall"}, Key: "laughing-dhawan"}},
+				},
+			},
+		},
+		{
+			name: "ssh key with known_hosts",
+			fields: fields{
+				authType:   serverlessv1alpha2.RepositoryAuthSSHKey,
+				secretName: "quizzical-goodall",
+				sshKey: &dataField[[]byte]{
+					envName:   "clever-meninsky",
+					fieldName: "laughing-dhawan",
+				},
+				knownHosts: &dataField[[]byte]{
+					envName:   knownHostsEnvVarName,
+					fieldName: kubernetesKnownHostsFieldName,
+				},
+			},
+			want: []corev1.EnvVar{
+				{
+					Name:  repositoryAuthTypeEnvVarName,
+					Value: string(serverlessv1alpha2.RepositoryAuthSSHKey),
+				},
+				{
+					Name:      "clever-meninsky",
+					ValueFrom: &corev1.EnvVarSource{SecretKeyRef: &corev1.SecretKeySelector{LocalObjectReference: corev1.LocalObjectReference{Name: "quizzical-goodall"}, Key: "laughing-dhawan"}},
+				},
+				{
+					Name:      knownHostsEnvVarName,
+					ValueFrom: &corev1.EnvVarSource{SecretKeyRef: &corev1.SecretKeySelector{LocalObjectReference: corev1.LocalObjectReference{Name: "quizzical-goodall"}, Key: kubernetesKnownHostsFieldName}},
 				},
 			},
 		},
@@ -485,6 +628,7 @@ func TestGitAuth_GetAuthEnvs(t *testing.T) {
 				username:   tt.fields.username,
 				password:   tt.fields.password,
 				sshKey:     tt.fields.sshKey,
+				knownHosts: tt.fields.knownHosts,
 			}
 			// Act
 			r := a.GetAuthEnvs()
@@ -495,4 +639,9 @@ func TestGitAuth_GetAuthEnvs(t *testing.T) {
 			require.Equal(t, string(jsonWant), string(jsonR))
 		})
 	}
+}
+
+func TestBuiltinKnownHosts_IsValid(t *testing.T) {
+	_, err := gitauth.WriteKnownHostsAndBuildCallback([]byte(gitauth.BuiltinKnownHosts))
+	require.NoError(t, err)
 }
