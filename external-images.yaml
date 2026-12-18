@@ -1,20 +1,20 @@
 # Docs: https://github.com/kyma-project/test-infra/tree/main/cmd/image-syncer
 images:
-  - source: "alpine@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc"
-    tag: "3.25.0"
+  - source: "alpine@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e"
+    tag: "3.25.1"
   - source: "golang@sha256:373193bcdbf03ded14f4fce730caddd5fd877bebf719d7829c50a75589e45c8d"
     tag: "1.27.5-alpine3.25"
   - source: "ghcr.io/nginx/alpine-fips@sha256:9762388d6a063dc84ed0e0e68f1b4a68ab9a7c9854d603592b7cf86a509999c5"
     tag: "0.7.0-alpine3.24"
   # https://hub.docker.com/layers/library/node/26-alpine
-  - source: "node@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb"
-    tag: "26.14.0-alpine3.25"
+  - source: "node@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33"
+    tag: "26.15.1-alpine3.25"
   # https://hub.docker.com/layers/library/node/24-alpine
-  - source: "node@sha256:c20202e30389495313c0525dea9595a486ff2b09dda6bdf40bf95706e2498a54"
-    tag: "24.23.0-alpine3.25"
+  - source: "node@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f"
+    tag: "24.24.0-alpine3.25"
   # https://hub.docker.com/layers/library/node/22-alpine
-  - source: "node@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694"
-    tag: "22.23.5-alpine3.25"
+  - source: "node@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400"
+    tag: "22.24.0-alpine3.25"
   # https://hub.docker.com/layers/library/python/3.12-alpine
   - source: "python@sha256:5d6f524024bca435ef0e1202bdc601fa883718491fc0a53bd139d08aeef2d419"
     tag: "3.12.16-alpine3.25"
