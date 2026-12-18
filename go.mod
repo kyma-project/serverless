@@ -13,9 +13,9 @@ require (
 	github.com/gorilla/mux v1.8.1
 	github.com/hashicorp/errwrap v1.1.0
 	github.com/hashicorp/go-multierror v1.1.1
-	github.com/kyma-project/manager-toolkit/installation/base v0.260521.143230-2b28ea6
-	github.com/kyma-project/manager-toolkit/installation/chart v0.260521.143230-2b28ea6
-	github.com/kyma-project/manager-toolkit/logging v0.260128.123422-9ec1c8b
+	github.com/kyma-project/manager-toolkit/installation/base v0.261209.143115-e4deab9
+	github.com/kyma-project/manager-toolkit/installation/chart v0.261209.143115-e4deab9
+	github.com/kyma-project/manager-toolkit/logging v0.261209.143115-e4deab9
 	github.com/onsi/ginkgo/v2 v2.37.0
 	github.com/onsi/gomega v1.45.0
 	github.com/pkg/errors v0.9.1
@@ -35,7 +35,7 @@ require (
 	k8s.io/apimachinery v0.37.4
 	k8s.io/cli-runtime v0.37.4
 	k8s.io/client-go v0.37.4
-	k8s.io/utils v0.0.0-20261203222508-229abab9d2c4
+	k8s.io/utils v0.0.0-20261209134722-0fdc4ec4e9cd
 	sigs.k8s.io/controller-runtime v0.25.3
 	sigs.k8s.io/yaml v1.6.0
 )
@@ -65,7 +65,7 @@ require (
 	github.com/evanphx/json-patch/v5 v5.9.11 // indirect
 	github.com/exponent-io/jsonpath v0.0.0-20210407135951-1de76d718b3f // indirect
 	github.com/fatih/color v1.13.0 // indirect
-	github.com/fsnotify/fsnotify v1.9.0 // indirect
+	github.com/fsnotify/fsnotify v1.10.1 // indirect
 	github.com/fxamacker/cbor/v2 v2.9.1 // indirect
 	github.com/go-errors/errors v1.4.2 // indirect
 	github.com/go-git/gcfg v1.5.1-0.20230307220236-3a3c6141e376 // indirect
@@ -149,7 +149,7 @@ require (
 	gopkg.in/inf.v0 v0.9.1 // indirect
 	gopkg.in/warnings.v0 v0.1.2 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
-	helm.sh/helm/v3 v3.22.1 // indirect
+	helm.sh/helm/v3 v3.22.2 // indirect
 	k8s.io/apiserver v0.37.4 // indirect
 	k8s.io/component-base v0.37.4 // indirect
 	k8s.io/klog/v2 v2.140.0 // indirect
