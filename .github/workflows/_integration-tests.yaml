@@ -75,8 +75,6 @@ jobs:
         
   fips-mode-operator-integration-test:
     if: ${{ !startsWith(github.event_name, 'pull_request') || (github.event.pull_request.draft == false && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), inputs.author_association)) }}
-    # FIPS tests are non-blocking: a failure here must not fail the reusable workflow (and so must not block the release).
-    continue-on-error: true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -133,8 +131,6 @@ jobs:
   fips-mode-serverless-integration-test:
     # Push-only: git-auth / fips secret-backed tests do not run on pull requests (secrets are not exposed to fork PRs).
     if: ${{ !startsWith(github.event_name, 'pull_request') }}
-    # FIPS tests are non-blocking: a failure here must not fail the reusable workflow (and so must not block the release).
-    continue-on-error: true
     runs-on: ubuntu-latest
     environment: secrets
     steps:
@@ -196,8 +192,6 @@ jobs:
   fips-mode-git-auth-integration-test:
     # Push-only: git-auth / fips secret-backed tests do not run on pull requests (secrets are not exposed to fork PRs).
     if: ${{ !startsWith(github.event_name, 'pull_request') }}
-    # FIPS tests are non-blocking: a failure here must not fail the reusable workflow (and so must not block the release).
-    continue-on-error: true
     runs-on: ubuntu-latest
     environment: secrets
     steps:
