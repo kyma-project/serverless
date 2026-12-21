@@ -8,6 +8,9 @@ on:
         default: ""
         required: true
 
+permissions:
+  contents: read # least-privilege default; cross-repo pushes use secrets.GH_BOT_TOKEN, release download uses the read-only workflow token
+
 jobs:
 
   promote-serverless:
