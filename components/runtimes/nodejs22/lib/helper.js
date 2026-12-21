@@ -68,7 +68,9 @@ function handleError(err, span, sendResponse) {
     const errTxt = resolveErrorMsg(err);
     span.setStatus({ code: opentelemetry.SpanStatusCode.ERROR, message: errTxt });
     span.setAttribute("error", errTxt);
-    sendResponse(errTxt, 500);
+    // Never reflect error details (which may include a stack trace) back to the
+    // caller; the full error is logged above and recorded on the span.
+    sendResponse("Internal server error", 500);
 }
 
 function resolveErrorMsg(err) {
