@@ -4,6 +4,9 @@ on:
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review, converted_to_draft]
 
+permissions:
+  contents: read # least-privilege default; actions/checkout only needs read
+
 jobs:
   operator-lint:
     runs-on: ubuntu-latest

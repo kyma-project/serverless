@@ -10,6 +10,9 @@ on:
     paths:
       - "tests/performance/**"
 
+permissions:
+  contents: read # least-privilege default; the build job requests id-token: write explicitly
+
 jobs:
   select-environment:
     runs-on: ubuntu-latest

@@ -6,6 +6,9 @@ on:
   push:
     branches: ["main", "release-*"]
 
+permissions:
+  contents: read # least-privilege default; actions/checkout only needs read
+
 jobs:
   documentation-link-check:
     runs-on: ubuntu-latest
