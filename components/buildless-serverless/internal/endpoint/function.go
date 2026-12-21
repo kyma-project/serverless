@@ -16,12 +16,16 @@ func (s *Server) handleFunctionRequest(w http.ResponseWriter, r *http.Request) {
 	name := r.URL.Query().Get("name")
 	appName := r.URL.Query().Get("targetAppName")
 
-	s.log.Infof("handling function request for function '%s/%s'", ns, name)
-
 	if err := validateFunctionParams(ns, name, appName); err != nil {
 		s.writeErrorResponse(w, http.StatusBadRequest, err)
 		return
 	}
+
+	// ns/name are validated as DNS-1123 labels above; strip any CR/LF as a
+	// defense-in-depth measure so a crafted value can never forge log entries.
+	logReplacer := strings.NewReplacer("\n", "", "\r", "")
+	s.log.Infof("handling function request for function '%s/%s'",
+		logReplacer.Replace(ns), logReplacer.Replace(name))
 
 	function := v1alpha2.Function{}
 	err := s.k8s.Get(s.ctx, client.ObjectKey{Namespace: ns, Name: name}, &function)
