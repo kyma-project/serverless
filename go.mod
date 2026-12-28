@@ -16,7 +16,7 @@ require (
 	github.com/kyma-project/manager-toolkit/installation/base v0.261209.143115-e4deab9
 	github.com/kyma-project/manager-toolkit/installation/chart v0.261209.143115-e4deab9
 	github.com/kyma-project/manager-toolkit/logging v0.261209.143115-e4deab9
-	github.com/onsi/ginkgo/v2 v2.40.0
+	github.com/onsi/ginkgo/v2 v2.40.2
 	github.com/onsi/gomega v1.47.2
 	github.com/pkg/errors v0.9.1
 	github.com/prometheus/client_golang v1.25.0
