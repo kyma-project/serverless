@@ -12,6 +12,9 @@ on:
         type: boolean
         default: false
 
+permissions:
+  contents: read # least-privilege default; jobs push via secrets.BOT_TOKEN, not the workflow token
+
 jobs:
   upgrade-images:
     name: Upgrade main images
