@@ -1,4 +1,4 @@
-# This workflow is part of the release process and is automatically run when the .github/workflows/create-release.yaml one 
+# This workflow is part of the release process and is automatically run when the .github/workflows/create-release.yaml one
 # creates a tag because create-release.yaml pushes a new commit to the branch and building jobs can't resolve such a situation.
 # Because of this, we run the second part of the process in a separate workflow that has its own context based on the tag created.
 
@@ -59,7 +59,7 @@ jobs:
     with:
       img_directory: "prod"
       img_version: ${{ github.ref_name }}
-      trigger_btp: true 
+      trigger_btp: true
 
   publish-release:
     name: Publish release
@@ -90,16 +90,4 @@ jobs:
     uses: kyma-project/compliancy/.github/workflows/notify-release-report.yml@9004358f37681a4fd7f5bf629fa1a1897ac28bda # main
     secrets: inherit
     with:
-      release_version: ${{ github.ref_name }} 
-
-  notify-sbom:
-    needs: [ integrations ]                # released only after successful release tests
-    if: ${{ needs.integrations.result == 'success' }}
-    permissions:
-      id-token: write
-      contents: read
-    uses: kyma-project/compliancy/.github/workflows/notify-component-sbom.yml@9004358f37681a4fd7f5bf629fa1a1897ac28bda # main
-    secrets: inherit
-    with:
-      component: kyma-project.io/module/serverless   # full OCM component name
-      version: ${{ github.ref_name }}
+      release_version: ${{ github.ref_name }}
